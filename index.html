@@ -37,7 +37,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/logo.png">
 <script>(function(){var t="dark";try{t=localStorage.getItem("cr_theme")==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#F4F6FB":"#080A10"})();</script>
-<script>(function(){var V="v16f4282d0d",D="",busy=false,CH=null,PENDING=null,TRIES=0,START=Date.now(),LAST=0;
+<script>(function(){var V="v5397cdcd46",D="",busy=false,CH=null,PENDING=null,TRIES=0,START=Date.now(),LAST=0;
   function busyUI(){return location.hash.indexOf("#checkout")>=0||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("form"))||!!document.querySelector("dialog[open]")}
   function ready(){return !document.hidden&&!busyUI()&&Date.now()-START>3000}
   function clearCache(){try{localStorage.removeItem("cr_pc_t");localStorage.removeItem("cr_st_t")}catch(e){}}
@@ -1101,9 +1101,13 @@ async function hero3d(){const c=$("c3d");if(!c)return;
   let lw=0;const fit=()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;lw=w;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();g.position.x=w>760?2.8:0;g.scale.setScalar(w>760?1:.8)};
   fit();let mx=0,my=0,vis=true;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
   new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe($("hero"));
-  document.addEventListener("themechange",()=>{knot.material.color.copy(col());wire.material.color.copy(col())});
+  /* Phones and reduced-motion users get one static frame: the decorative
+     WebGL loop is pure battery/main-thread cost on small screens. */
+  const still=matchMedia("(max-width:700px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches;
+  addEventListener("resize",()=>{fit();if(still)r.render(sc,cam)},{passive:true});
+  document.addEventListener("themechange",()=>{knot.material.color.copy(col());wire.material.color.copy(col());if(still)r.render(sc,cam)});
   const clock=new THREE.Clock();
-  let last=-99;(function loop(now){requestAnimationFrame(loop);if(!vis||document.hidden)return;if(now-last<(matchMedia("(max-width:700px)").matches?70:32))return;last=now;if(c.clientWidth&&c.clientWidth!==lw)fit();const t=clock.getElapsedTime();knot.rotation.x=t*.25+my*.6;knot.rotation.y=t*.35+mx*.8;wire.rotation.y=-t*.12;pts.rotation.y=t*.05;g.position.y=Math.sin(t*.8)*.12;r.render(sc,cam)})(0);
+  let last=-99;(function loop(now){if(!still)requestAnimationFrame(loop);if(!vis||document.hidden)return;if(!still&&now-last<32)return;last=now;if(c.clientWidth&&c.clientWidth!==lw)fit();const t=still?1.2:clock.getElapsedTime();knot.rotation.x=t*.25+my*.6;knot.rotation.y=t*.35+mx*.8;wire.rotation.y=-t*.12;pts.rotation.y=t*.05;g.position.y=Math.sin(t*.8)*.12;r.render(sc,cam)})(0);
   }catch(e){c.remove()}}
 
  async function hero3d2(){const c=document.getElementById("c3d2");if(!c)return;
@@ -1118,10 +1122,11 @@ async function hero3d(){const c=$("c3d");if(!c)return;
     sc.add(new THREE.HemisphereLight(0xffffff,0x223355,.9));
     const l1=new THREE.PointLight(0xffffff,40,30);l1.position.set(3,3,5);sc.add(l1);
     let vis=true;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(document.getElementById("hero")||c);
+    const still=matchMedia("(max-width:700px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches;
     const fit=()=>{const w=c.clientWidth,h=c.clientHeight||200;if(!w)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
-    fit();window.addEventListener("resize",fit,{passive:true});
+    fit();window.addEventListener("resize",()=>{fit();if(still)r.render(sc,cam)},{passive:true});
     const clock=new THREE.Clock();let last=-99;
-    (function loop(now){requestAnimationFrame(loop);if(!vis||document.hidden)return;if(now-last<(matchMedia("(max-width:700px)").matches?90:40))return;last=now;const t=clock.getElapsedTime();ico.rotation.x=t*.3;ico.rotation.y=t*.4;sphere.rotation.y=-t*.5;sphere.scale.setScalar(1+Math.sin(t*2)*.08);r.render(sc,cam)})(0);
+    (function loop(now){if(!still)requestAnimationFrame(loop);if(!vis||document.hidden)return;if(!still&&now-last<40)return;last=now;const t=still?1.2:clock.getElapsedTime();ico.rotation.x=t*.3;ico.rotation.y=t*.4;sphere.rotation.y=-t*.5;sphere.scale.setScalar(1+Math.sin(t*2)*.08);r.render(sc,cam)})(0);
    }catch(e){c.remove()}}
 
   /* ---------- Owner admin: open yourwebsite/#admin (code loads from /admin.js only when needed) ---------- */
