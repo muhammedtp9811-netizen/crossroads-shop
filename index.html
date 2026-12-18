@@ -36,11 +36,8 @@
 
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/logo.png">
-<link rel="preconnect" href="https://accounts.google.com">
-<link rel="dns-prefetch" href="https://accounts.google.com">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>(function(){var t="dark";try{t=localStorage.getItem("cr_theme")==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#F4F6FB":"#080A10"})();</script>
-<script>(function(){var V="v0cd982dfea",D="",busy=false,CH=null,PENDING=null,TRIES=0,START=Date.now(),LAST=0;
+<script>(function(){var V="vf027fbbaf2",D="",busy=false,CH=null,PENDING=null,TRIES=0,START=Date.now(),LAST=0;
   function busyUI(){return location.hash.indexOf("#checkout")>=0||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("form"))||!!document.querySelector("dialog[open]")}
   function ready(){return !document.hidden&&!busyUI()&&Date.now()-START>3000}
   function clearCache(){try{localStorage.removeItem("cr_pc_t");localStorage.removeItem("cr_st_t")}catch(e){}}
@@ -57,7 +54,7 @@
    Promise.all([get("/build.json"),get("/api/version")]).then(function(a){var b=a[0],d=a[1];if(b&&b.v)want("b",String(b.v));if(d&&d.v){var v=String(d.v);if(!D){D=v;return}if(v!==D)want("d",v)}}).catch(function(){}).finally(function(){busy=false})}
   function wake(){flush();check(true)}
   try{var seen=sessionStorage.getItem("cr_reload_seen")||"";if(seen&&seen.slice(2)!==V)sessionStorage.removeItem("cr_reload_seen")}catch(e){}
-  check(true);setInterval(function(){if(!document.hidden)check()},30000);
+  setTimeout(function(){check(true)},5000);setInterval(function(){if(!document.hidden)check()},30000);
   addEventListener("focus",wake);addEventListener("pageshow",function(){flush();check()});addEventListener("hashchange",flush);document.addEventListener("focusout",flush);document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
   addEventListener("storage",function(e){if(e.key==="cr_reload")parse(e.newValue)});
   try{if(window.BroadcastChannel){CH=new BroadcastChannel("cr_reload");CH.onmessage=function(e){parse(e.data)}}}catch(e){}
@@ -653,6 +650,7 @@ document.querySelectorAll(".ig-t").forEach(e=>e.textContent="@"+IG);document.que
 $("host").textContent=location.host||"crossroadsshoppings.in";document.querySelectorAll(".host-t").forEach(e=>e.textContent=location.host||"crossroadsshoppings.in");$("yr").textContent=new Date().getFullYear();
 
 let P=[],cat="All",cart=[],direct=null,cur=null,size=null,Q="",SO="n",ST={upi:"",name:"",qr:"",online:false,paymentMethod:"both",metaPixelId:"",feedToken:""},ST_READY=false,ST_ERROR=false,ST_STALE=false,DISC={code:"",off:0},wasAdmin=false,loading=true;
+const FINE_HOVER=!("matchMedia"in window)||matchMedia("(hover:hover) and (pointer:fine)").matches;
 let LAST_ST=0,PIXEL_ID="",revFilter={stars:0,photos:false};
 const ckItems=()=>direct?[direct]:cart;
 function loadSettings(){const flags0=[ST_READY,ST_ERROR,ST_STALE].join("|"),flags=()=>[ST_READY,ST_ERROR,ST_STALE].join("|");LAST_ST=Date.now();ST_ERROR=false;const before=JSON.stringify(ST);return fetch("/api/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{ST=Object.assign(ST,x);ST_READY=true;ST_ERROR=false;ST_STALE=false;initMetaPixel();let changed=true;try{changed=JSON.stringify(ST)!==before;localStorage.setItem("cr_st",JSON.stringify(x));localStorage.setItem("cr_st_t",String(Date.now()))}catch(e){}return changed||flags0!==flags()}).catch(()=>{ST_READY=false;ST_ERROR=true;ST_STALE=false;return flags0!==flags()})}
@@ -701,7 +699,7 @@ function list(){let L=P.filter(p=>!p.hid&&(cat==="All"||(cat==="Trending"?p.tr:c
 const cleanTitle=v=>String(v||"").replace(/\s+/g," ").replace(/\s*[|｜]\s*.*$/,"").replace(/[\[(]\s*(?:meesho|jvecomb2b|new arrival|trending|cash on delivery|cod|free ship\w*)[^\])]*[\])]/gi," ").replace(/\b(?:meesho|jvecomb2b)\b/gi," ").replace(/\s{2,}/g," ").trim().slice(0,110);
 const pname=p=>cleanTitle(p&&(p.sn||p.n));
 function card(p,i){const m=imgs(p),dc=+p.o>p.p?Math.round((1-p.p/p.o)*100):0;
- return `<a class="card" href="/p/${encodeURIComponent(p.id)}" data-id="${p.id}" style="--d:${(i%8)*60}ms"><span class="im">${m[0]?`${i<2?`<img src="${m[0]}" alt="${esc(pname(p))}" loading="eager" decoding="async"${i===0?' fetchpriority="high"':''}>`:`<img src="${m[0]}" alt="${esc(pname(p))}" loading="lazy" decoding="async">`}${m[1]?`<img class="im2" src="${m[1]}" alt="" loading="lazy" decoding="async">`:""}`:ph(p)}${p.sold?'<i class="bd so">Sold out</i>':dc?`<i class="bd">-${dc}%</i>`:p.tr?'<i class="bd">Trending</i>':""}<em class="qv">Quick view</em></span><span class="nm">${esc(pname(p))}</span><span class="price">${money(p.p)}${+p.o>p.p?`<s>${money(p.o)}</s>`:""}</span></a>`}
+ return `<a class="card" href="/p/${encodeURIComponent(p.id)}" data-id="${p.id}" style="--d:${(i%8)*60}ms"><span class="im">${m[0]?`${i<2?`<img src="${m[0]}" alt="${esc(pname(p))}" loading="eager" decoding="async"${i===0?' fetchpriority="high"':''}>`:`<img src="${m[0]}" alt="${esc(pname(p))}" loading="lazy" decoding="async" fetchpriority="low">`}${m[1]&&FINE_HOVER?`<img class="im2" src="${m[1]}" alt="" loading="lazy" decoding="async" fetchpriority="low">`:""}`:ph(p)}${p.sold?'<i class="bd so">Sold out</i>':dc?`<i class="bd">-${dc}%</i>`:p.tr?'<i class="bd">Trending</i>':""}<em class="qv">Quick view</em></span><span class="nm">${esc(pname(p))}</span><span class="price">${money(p.p)}${+p.o>p.p?`<s>${money(p.o)}</s>`:""}</span></a>`}
 function reveal(){const cs=document.querySelectorAll(".card:not(.in)");if(!("IntersectionObserver" in window)){cs.forEach(c=>c.classList.add("in"));return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"120px 0px"});cs.forEach(c=>io.observe(c))}
 function grid(){if(loading&&!P.length){const sk=Array.from({length:8},()=>'<div class="card sk in"><span class="im"></span><span class="nm"></span></div>').join("");if(grid._h!==sk){$("grid").innerHTML=sk;grid._h=sk}$("cn").textContent="Loading...";return}const L=list();$("ttl").textContent=cat==="All"?"All products":cat;$("cn").textContent=L.length+(L.length===1?" product":" products");
@@ -830,7 +828,16 @@ function accRender(msg){const b=$("accBody");if(!b)return;const head=`<div class
   $("accF").onsubmit=async e=>{e.preventDefault();const name=$("an").value.trim(),email=$("aem").value.trim().toLowerCase(),ph=$("ap").value.replace(/\D/g,""),er=$("ae");er.className="err";if(name.length<2){er.textContent="Enter your name.";return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){er.textContent="Enter a valid email address.";return}if(ph&&ph.length!==10){er.textContent="Enter a valid 10-digit phone number, or leave it blank.";return}er.className="";er.textContent="Sending code…";const r=await post("auth/start",{name,email,phone:ph}).catch(()=>({ok:false,d:{}}));if(!r.ok){er.className="err";er.textContent=r.d.error||"Could not send the code.";return}accName=name;accEmail=email;accPhone=ph;accCode="";accStep="code";accRender();toast("Code sent to your email")};
   const gb=$("gLogin");if(gb)gb.onclick=accGoogleLogin;renderGoogleBtn();if(!GIS_READY)startGBtnRetry();}
 function gClientId(){return (typeof ST!=="undefined"&&ST&&ST.googleClientId)||""}
-let GIS_READY=false,GIS_CID="",G_BTN_TIMER=null;
+let GIS_READY=false,GIS_CID="",G_BTN_TIMER=null,GIS_LOADING=false;
+function gisLoad(){
+ if(window.google&&google.accounts&&google.accounts.id)return;
+ if(GIS_LOADING)return;
+ GIS_LOADING=true;
+ const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;
+ s.onload=()=>{GIS_LOADING=false;gisInit(gClientId());renderGoogleBtn()};
+ s.onerror=()=>{GIS_LOADING=false};
+ document.head.appendChild(s)
+}
 function gisInit(cid){
  if(GIS_READY&&GIS_CID===cid)return;
  if(!cid||!window.google||!google.accounts||!google.accounts.id)return;
@@ -849,13 +856,14 @@ setInterval(()=>{if(view()==="checkout"&&!document.hidden&&!(document.activeElem
 function accGoogleLogin(){
  const cid=gClientId();
  if(!cid){accGoogleHelp("Google login is not set up yet. Please use the email code option below.");return}
+ gisLoad();
  gisInit(cid);
  if(!GIS_READY){accGoogleHelp("Google sign-in is loading. Try again in a moment.");gisInit(cid);startGBtnRetry();return}
  try{google.accounts.id.prompt((notif)=>{if(notif&&notif.isNotDisplayed&&notif.isNotDisplayed()){accGoogleHelp("Google sign-in popup did not open. Allow popups and try again, or use the email code below.")}})}catch(e){toast("Google Sign-In error: "+(e&&e.message||"unknown"))}
 }
 function accGoogleHelp(msg){const el=$("gHelp");if(el){el.className="err";el.textContent=msg;el.hidden=false;el.scrollIntoView({block:"nearest"})}else toast(msg)}
 
-function openAcc(){if(!$("accBody")||!$("accD"))return;stopAccTimer();accStep="start";accCode="";accRender();$("accD").showModal();gisInit(gClientId());renderGoogleBtn();if(!GIS_READY)startGBtnRetry()}
+function openAcc(){if(!$("accBody")||!$("accD"))return;stopAccTimer();accStep="start";accCode="";accRender();$("accD").showModal();gisLoad();gisInit(gClientId());renderGoogleBtn();if(!GIS_READY)startGBtnRetry()}
 $("accD").addEventListener("close",stopAccTimer);
 /* ---- ratings ---- */
  let revPid="";
@@ -1130,12 +1138,11 @@ addEventListener("hashchange",route);addEventListener("popstate",route);
   if(view()==="admin"){await route();return}
   try{const c=JSON.parse(localStorage.getItem("cr_pc")||"[]");if(Array.isArray(c)&&c.length){P=c;loading=false}}catch(e){}
   try{const c=JSON.parse(localStorage.getItem("cr_st")||"null");if(c&&typeof c==="object"){ST=Object.assign(ST,c);ST_READY=true;ST_STALE=true}}catch(e){}
-  gisInit(gClientId());if(!GIS_READY)startGBtnRetry();
   render();const first=route();loadTrust();
   if(view()==="product"){const pid=String(productId());fetchRevs(pid,revFilter).then(v=>{if(v)revStore(pid,v,revFilter)}).catch(()=>{})}
   const st=loadSettings();
   const ch=await loadP();const was=loading;loading=false;
-  const stChanged=await st;gisInit(gClientId());if(!GIS_READY){const gi=setInterval(()=>{gisInit(gClientId());if(GIS_READY)clearInterval(gi)},400);setTimeout(()=>clearInterval(gi),8000)}
+  const stChanged=await st;
   const applyView=()=>{if(view()==="admin")return;render();cats();if(view()==="shop")grid();if(view()==="product")renderProduct(productId());if(view()==="checkout")renderCheckout();if(view()==="track")renderTrack()};
   if(ch||was||stChanged)applyView();
   maybeCartReminder();
@@ -1144,6 +1151,7 @@ window.CRShop={get products(){return P},get cart(){return cart}};
 </script>
 <script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[data-scroll]");if(!a)return;var t=document.getElementById(String(a.getAttribute("href")||"").slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"start"})});})();</script>
 <script>(function(){var b=document.getElementById("mui-showcase");if(!b)return;var l=0;function go(){if(l)return;l=1;var s=document.createElement("script");s.src="/assets/mui-island.js";s.async=true;document.body.appendChild(s)}if(!("IntersectionObserver"in window)){go();return}var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();go()}},{rootMargin:"800px 0px"});io.observe(b)})();</script>
-<script src="/feedback.js?v=2" defer></script><script src="/chat.js?v=2" defer></script>
+<script src="/feedback.js?v=2" defer></script>
+<script>(function(){var l=0;function go(){if(l)return;l=1;var s=document.createElement("script");s.src="/chat.js?v=2";s.defer=true;document.body.appendChild(s)}function idle(){"requestIdleCallback"in window?requestIdleCallback(go,{timeout:3000}):setTimeout(go,1500)}if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true})})();</script>
 </body>
 </html>
