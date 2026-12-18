@@ -1,0 +1,37 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+/* Unlayered so these component classes win over legacy resets and Bootstrap's `a` rule. */
+.tw-eyebrow {
+  @apply inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/75 px-3 py-1.5 text-[.68rem] font-bold uppercase tracking-[.2em] text-slate-700 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-slate-200;
+}
+.tw-display {
+  @apply font-display text-[clamp(2.25rem,4.2vw,3.9rem)] font-semibold leading-[1.02] tracking-[-.045em] text-slate-950 dark:text-white;
+}
+.tw-lead {
+  @apply max-w-[46ch] text-[1.02rem] leading-[1.75] text-slate-600 dark:text-slate-400;
+}
+.tw-cta {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-6 py-3.5 text-sm font-bold text-white no-underline shadow-[0_18px_40px_-16px_rgba(79,70,229,.8)] transition duration-200 hover:-translate-y-0.5 hover:no-underline active:scale-95;
+}
+.tw-cta-ghost {
+  @apply bg-none text-slate-900 shadow-none ring-1 ring-slate-300 hover:bg-slate-950 hover:text-white hover:ring-slate-950 dark:text-white dark:ring-white/15 dark:hover:bg-white dark:hover:text-slate-950;
+}
+.tw-feature {
+  @apply flex h-full flex-col gap-3 rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-[0_18px_50px_-32px_rgba(15,23,42,.55)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-[0_24px_60px_-30px_rgba(79,70,229,.55)] dark:border-white/10 dark:bg-white/[.04] dark:hover:border-indigo-400/50;
+}
+.tw-feature-icon {
+  @apply grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300;
+}
+.tw-feature-title {
+  @apply text-[1.03rem] font-bold tracking-[-.015em] text-slate-950 dark:text-white;
+}
+.tw-feature-copy {
+  @apply text-sm leading-6 text-slate-600 dark:text-slate-400;
+}

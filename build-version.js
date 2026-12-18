@@ -9,6 +9,14 @@ import crypto from "node:crypto";
 const root = process.cwd();
 const files = [
   "index.html",
+  "assets/bootstrap.min.css",
+  "assets/modern.css",
+  "assets/tailwind.css",
+  "assets/mui-island.js",
+  "assets/fonts/inter-latin.woff2",
+  "assets/fonts/inter-latin-ext.woff2",
+  "assets/fonts/playfair-latin.woff2",
+  "assets/fonts/playfair-latin-ext.woff2",
   "admin.js",
   "chat.js",
   "feedback.js",
