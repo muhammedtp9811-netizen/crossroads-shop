@@ -37,7 +37,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/logo.png">
 <script>(function(){var t="dark";try{t=localStorage.getItem("cr_theme")==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#F4F6FB":"#080A10"})();</script>
-<script>(function(){var V="vf027fbbaf2",D="",busy=false,CH=null,PENDING=null,TRIES=0,START=Date.now(),LAST=0;
+<script>(function(){var V="v16f4282d0d",D="",busy=false,CH=null,PENDING=null,TRIES=0,START=Date.now(),LAST=0;
   function busyUI(){return location.hash.indexOf("#checkout")>=0||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("form"))||!!document.querySelector("dialog[open]")}
   function ready(){return !document.hidden&&!busyUI()&&Date.now()-START>3000}
   function clearCache(){try{localStorage.removeItem("cr_pc_t");localStorage.removeItem("cr_st_t")}catch(e){}}
@@ -62,7 +62,8 @@
 <script>(function(){var n=0;function send(msg,url){if(n++>=3)return;msg=String(msg||"Unknown error").slice(0,300);if(/Script error|ResizeObserver loop/i.test(msg))return;var body=JSON.stringify({msg:msg,url:String(url||location.href).slice(0,200)});try{if(navigator.sendBeacon)navigator.sendBeacon("/api/error",new Blob([body],{type:"application/json"}));else fetch("/api/error",{method:"POST",headers:{"content-type":"application/json"},body:body,keepalive:true}).catch(function(){})}catch(e){}}addEventListener("error",function(e){if(e&&e.message)send(e.message,e.filename||location.href)});addEventListener("unhandledrejection",function(e){var r=e&&e.reason;send((r&&r.message)||r||"Unhandled promise rejection",location.href)})})();</script>
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/bootstrap.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="/assets/bootstrap.min.css"></noscript>
 <style>
 :root{--bg:#F4F6FB;--card:#fff;--ink:#0E1220;--mut:#586078;--line:#E1E5EF;--navy:#0E1220;--acc:#2548E6;--hot:#FF5C39;--err:#C0261B;--ok:#127A45;--sh:0 18px 44px rgba(14,18,32,.13)}
 :root[data-theme=dark]{--bg:#080A10;--card:#10131C;--ink:#F2F4FA;--mut:#98A2B8;--line:#202636;--acc:#315EE8;--err:#FF8A80;--ok:#5FD39A;--sh:0 18px 44px rgba(0,0,0,.55)}
@@ -651,6 +652,10 @@ $("host").textContent=location.host||"crossroadsshoppings.in";document.querySele
 
 let P=[],cat="All",cart=[],direct=null,cur=null,size=null,Q="",SO="n",ST={upi:"",name:"",qr:"",online:false,paymentMethod:"both",metaPixelId:"",feedToken:""},ST_READY=false,ST_ERROR=false,ST_STALE=false,DISC={code:"",off:0},wasAdmin=false,loading=true;
 const FINE_HOVER=!("matchMedia"in window)||matchMedia("(hover:hover) and (pointer:fine)").matches;
+/* Card photos go through Netlify Image CDN (small WebP) with a one-shot
+   fallback to the original blob URL if the CDN is unavailable. */
+const cdnImg=u=>{const m=/^\/api\/img\/([a-f0-9]{24})$/.exec(String(u||""));return m?"/.netlify/images?url=%2Fapi%2Fimg%2F"+m[1]+"&w=640&fm=webp&q=72":u};
+addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.dataset.fallback&&!t.dataset.fbDone){t.dataset.fbDone="1";t.src=t.dataset.fallback}},true);
 let LAST_ST=0,PIXEL_ID="",revFilter={stars:0,photos:false};
 const ckItems=()=>direct?[direct]:cart;
 function loadSettings(){const flags0=[ST_READY,ST_ERROR,ST_STALE].join("|"),flags=()=>[ST_READY,ST_ERROR,ST_STALE].join("|");LAST_ST=Date.now();ST_ERROR=false;const before=JSON.stringify(ST);return fetch("/api/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{ST=Object.assign(ST,x);ST_READY=true;ST_ERROR=false;ST_STALE=false;initMetaPixel();let changed=true;try{changed=JSON.stringify(ST)!==before;localStorage.setItem("cr_st",JSON.stringify(x));localStorage.setItem("cr_st_t",String(Date.now()))}catch(e){}return changed||flags0!==flags()}).catch(()=>{ST_READY=false;ST_ERROR=true;ST_STALE=false;return flags0!==flags()})}
@@ -698,8 +703,8 @@ function list(){let L=P.filter(p=>!p.hid&&(cat==="All"||(cat==="Trending"?p.tr:c
  if(SO==="l")L=[...L].sort((a,b)=>a.p-b.p);else if(SO==="h")L=[...L].sort((a,b)=>b.p-a.p);return L}
 const cleanTitle=v=>String(v||"").replace(/\s+/g," ").replace(/\s*[|｜]\s*.*$/,"").replace(/[\[(]\s*(?:meesho|jvecomb2b|new arrival|trending|cash on delivery|cod|free ship\w*)[^\])]*[\])]/gi," ").replace(/\b(?:meesho|jvecomb2b)\b/gi," ").replace(/\s{2,}/g," ").trim().slice(0,110);
 const pname=p=>cleanTitle(p&&(p.sn||p.n));
-function card(p,i){const m=imgs(p),dc=+p.o>p.p?Math.round((1-p.p/p.o)*100):0;
- return `<a class="card" href="/p/${encodeURIComponent(p.id)}" data-id="${p.id}" style="--d:${(i%8)*60}ms"><span class="im">${m[0]?`${i<2?`<img src="${m[0]}" alt="${esc(pname(p))}" loading="eager" decoding="async"${i===0?' fetchpriority="high"':''}>`:`<img src="${m[0]}" alt="${esc(pname(p))}" loading="lazy" decoding="async" fetchpriority="low">`}${m[1]&&FINE_HOVER?`<img class="im2" src="${m[1]}" alt="" loading="lazy" decoding="async" fetchpriority="low">`:""}`:ph(p)}${p.sold?'<i class="bd so">Sold out</i>':dc?`<i class="bd">-${dc}%</i>`:p.tr?'<i class="bd">Trending</i>':""}<em class="qv">Quick view</em></span><span class="nm">${esc(pname(p))}</span><span class="price">${money(p.p)}${+p.o>p.p?`<s>${money(p.o)}</s>`:""}</span></a>`}
+function card(p,i){const raw=imgs(p),m=raw.map(cdnImg),dc=+p.o>p.p?Math.round((1-p.p/p.o)*100):0;
+ return `<a class="card" href="/p/${encodeURIComponent(p.id)}" data-id="${p.id}" style="--d:${(i%8)*60}ms"><span class="im">${m[0]?`${i<2?`<img src="${m[0]}" data-fallback="${esc(raw[0])}" alt="${esc(pname(p))}" loading="eager" decoding="async"${i===0?' fetchpriority="high"':''}>`:`<img src="${m[0]}" data-fallback="${esc(raw[0])}" alt="${esc(pname(p))}" loading="lazy" decoding="async" fetchpriority="low">`}${m[1]&&FINE_HOVER?`<img class="im2" src="${m[1]}" data-fallback="${esc(raw[1])}" alt="" loading="lazy" decoding="async" fetchpriority="low">`:""}`:ph(p)}${p.sold?'<i class="bd so">Sold out</i>':dc?`<i class="bd">-${dc}%</i>`:p.tr?'<i class="bd">Trending</i>':""}<em class="qv">Quick view</em></span><span class="nm">${esc(pname(p))}</span><span class="price">${money(p.p)}${+p.o>p.p?`<s>${money(p.o)}</s>`:""}</span></a>`}
 function reveal(){const cs=document.querySelectorAll(".card:not(.in)");if(!("IntersectionObserver" in window)){cs.forEach(c=>c.classList.add("in"));return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"120px 0px"});cs.forEach(c=>io.observe(c))}
 function grid(){if(loading&&!P.length){const sk=Array.from({length:8},()=>'<div class="card sk in"><span class="im"></span><span class="nm"></span></div>').join("");if(grid._h!==sk){$("grid").innerHTML=sk;grid._h=sk}$("cn").textContent="Loading...";return}const L=list();$("ttl").textContent=cat==="All"?"All products":cat;$("cn").textContent=L.length+(L.length===1?" product":" products");
@@ -1151,7 +1156,6 @@ window.CRShop={get products(){return P},get cart(){return cart}};
 </script>
 <script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[data-scroll]");if(!a)return;var t=document.getElementById(String(a.getAttribute("href")||"").slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"start"})});})();</script>
 <script>(function(){var b=document.getElementById("mui-showcase");if(!b)return;var l=0;function go(){if(l)return;l=1;var s=document.createElement("script");s.src="/assets/mui-island.js";s.async=true;document.body.appendChild(s)}if(!("IntersectionObserver"in window)){go();return}var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();go()}},{rootMargin:"800px 0px"});io.observe(b)})();</script>
-<script src="/feedback.js?v=2" defer></script>
-<script>(function(){var l=0;function go(){if(l)return;l=1;var s=document.createElement("script");s.src="/chat.js?v=2";s.defer=true;document.body.appendChild(s)}function idle(){"requestIdleCallback"in window?requestIdleCallback(go,{timeout:3000}):setTimeout(go,1500)}if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true})})();</script>
+<script>(function(){var l=0;function go(){if(l)return;l=1;["/feedback.js?v=2","/chat.js?v=2"].forEach(function(u){var s=document.createElement("script");s.src=u;s.defer=true;document.body.appendChild(s)})}function idle(){"requestIdleCallback"in window?requestIdleCallback(go,{timeout:3000}):setTimeout(go,1500)}if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true})})();</script>
 </body>
 </html>
